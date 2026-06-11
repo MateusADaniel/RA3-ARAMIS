@@ -2,6 +2,7 @@
 # main.py — Ponto de entrada: rotas, templates e inicialização.
 #
 # Fatia 3 (IAM/Cognito): Authorization Code Flow com cliente confidencial.
+# Fatia 4 (Criptografia): perfil com telefone cifrado (RSA-OAEP + AES-GCM).
 #
 # Fluxo de autenticação:
 #   /login    → redireciona para Hosted UI do Cognito (response_type=code)
@@ -21,13 +22,14 @@ from urllib.parse import urlencode
 import requests as http
 
 from fastapi import FastAPI, Depends, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.database import engine, get_db, verificar_conexao, Base
-from app import models
+from app import models, crypto
+from app.schemas import TelefoneCifrado
 from app.auth import (
     COGNITO_APP_CLIENT_ID,
     COGNITO_APP_CLIENT_SECRET,
@@ -44,6 +46,8 @@ from app.auth import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Gera o par RSA automaticamente se ainda não existir
+    crypto.garantir_chaves()
     # Cria tabelas no banco ao iniciar (idempotente: não recria existentes)
     Base.metadata.create_all(bind=engine)
     yield
@@ -282,6 +286,66 @@ def apagar_comentario(
     db.delete(comentario)
     db.commit()
     return {"ok": True}
+
+
+# ─── Criptografia — chave pública e perfil ────────────────────
+
+@app.get("/crypto/public-key", response_class=PlainTextResponse)
+def obter_chave_publica():
+    """
+    Devolve a chave RSA pública em PEM para o frontend.
+    O frontend importa essa chave com Web Crypto (formato SPKI)
+    e a usa para proteger a chave AES de sessão via RSA-OAEP.
+    Rota pública: a chave pública não é segredo.
+    """
+    return crypto.carregar_chave_publica_pem()
+
+
+@app.get("/perfil", response_class=HTMLResponse)
+def perfil_pagina(
+    request: Request,
+    usuario_atual: models.Usuario | None = Depends(get_current_user_opcional),
+):
+    if not usuario_atual:
+        return RedirectResponse(url="/login", status_code=303)
+    return templates.TemplateResponse(
+        "perfil.html", {"request": request, "usuario_atual": usuario_atual}
+    )
+
+
+@app.post("/perfil/telefone")
+def salvar_telefone(
+    payload: TelefoneCifrado,
+    db:      Session = Depends(get_db),
+    usuario: models.Usuario = Depends(get_current_user),
+):
+    """
+    Recebe { dado_cifrado, chave_sessao_cifrada, iv } em base64 e persiste
+    APENAS os valores cifrados. O telefone em claro nunca chega ao backend.
+    """
+    usuario.telefone_cifrado     = payload.dado_cifrado
+    usuario.chave_sessao_cifrada = payload.chave_sessao_cifrada
+    usuario.iv                   = payload.iv
+    db.commit()
+    return {"ok": True}
+
+
+@app.get("/perfil/telefone")
+def obter_telefone(
+    usuario: models.Usuario = Depends(get_current_user),
+):
+    """
+    Decifra o telefone com a RSA privada + AES-GCM e retorna em claro
+    SOMENTE para o próprio usuário autenticado.
+    O valor cifrado no banco continua ilegível a qualquer SELECT direto.
+    """
+    if not usuario.telefone_cifrado:
+        return {"telefone": None}
+    try:
+        telefone = crypto.decifrar_telefone_usuario(usuario)
+        return {"telefone": telefone}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Erro ao decifrar telefone: {exc}")
 
 
 # ─── Rota de administração ────────────────────────────────────

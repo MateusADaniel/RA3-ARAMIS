@@ -100,6 +100,15 @@ nav { display: flex; gap: 0.6rem; align-items: center; }
 .btn-outline { background: transparent; color: #222; border: 1px solid #222; }
 .btn-outline:hover { background: #f0f0f0; }
 
+/* Card genérico */
+.card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.1rem;
+}
+.card h3 { margin-bottom: 0.4rem; }
+
 /* Tabela de usuários (admin) */
 .tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .tabela th, .tabela td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #ddd; }

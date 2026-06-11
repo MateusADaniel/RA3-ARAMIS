@@ -12,6 +12,7 @@
     <nav>
       {% if usuario_atual %}
         <span class="user-info">{{ usuario_atual.email }}</span>
+        <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
         <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
       {% else %}
         <a href="/login" class="btn btn-sm">Entrar</a>

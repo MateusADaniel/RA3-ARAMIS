@@ -1,9 +1,3 @@
-# =============================================================
-# docker-compose.yml — orquestra os dois serviços da aplicação.
-# Princípio de menor privilégio: o serviço "web" acessa o banco
-# com usuário "blog" (sem permissões de root).
-# =============================================================
-
 services:
 
   # --- Banco de dados MariaDB ---

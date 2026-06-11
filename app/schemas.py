@@ -56,3 +56,15 @@ class PostLer(BaseModel):
 class PostDetalhado(PostLer):
     """Post completo com lista de comentários — usado na página individual."""
     comentarios: list[ComentarioLer] = []
+
+
+# ─── Telefone cifrado ─────────────────────────────────────────
+
+class TelefoneCifrado(BaseModel):
+    """
+    Payload enviado pelo frontend após a criptografia híbrida.
+    Todos os campos são strings base64 — nenhum dado em claro chega ao backend.
+    """
+    dado_cifrado:         str   # telefone cifrado com AES-GCM (inclui tag)
+    chave_sessao_cifrada: str   # chave AES cifrada com RSA-OAEP
+    iv:                   str   # nonce de 12 bytes (AES-GCM)
