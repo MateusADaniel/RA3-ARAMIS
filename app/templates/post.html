@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ post.titulo }} — Blog Seguro</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Blog Seguro</h1>
+    <nav>
+      {% if usuario_atual %}
+        <span class="user-info">{{ usuario_atual.email }}</span>
+        <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
+      {% else %}
+        <a href="/login" class="btn btn-sm">Entrar</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <a href="/" class="voltar">&larr; Todos os posts</a>
+
+  <article>
+    <h2>{{ post.titulo }}</h2>
+    <p class="meta">
+      {{ post.autor.email }} &middot;
+      {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }}
+    </p>
+    <p class="conteudo-post">{{ post.conteudo }}</p>
+    {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == post.autor_id) %}
+    <br>
+    <button class="btn-danger" onclick="apagarPost({{ post.id }})">Apagar post</button>
+    {% endif %}
+  </article>
+
+  <!-- ─── Comentários ─────────────────────────────────────── -->
+  <section class="comentarios">
+    <h3>Comentários ({{ post.comentarios | length }})</h3>
+
+    {% if post.comentarios %}
+      {% for c in post.comentarios %}
+      <div class="comentario">
+        <p class="meta">
+          {{ c.autor.email }} &middot;
+          {{ c.criado_em.strftime('%d/%m/%Y às %H:%M') }}
+        </p>
+        <p>{{ c.texto }}</p>
+        {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == c.autor_id) %}
+        <br>
+        <button class="btn-danger" onclick="apagarComentario({{ c.id }})">Apagar</button>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p>Nenhum comentário ainda.</p>
+    {% endif %}
+
+    {% if usuario_atual %}
+    <br>
+    <h3>Deixar um comentário</h3>
+    <br>
+    <form action="/posts/{{ post.id }}/comentarios" method="post">
+      <div class="form-group">
+        <label for="texto">Comentário</label>
+        <textarea id="texto" name="texto" required
+                  placeholder="Escreva seu comentário..."></textarea>
+      </div>
+      <button type="submit" class="btn">Comentar</button>
+    </form>
+    {% else %}
+    <br>
+    <p><a href="/login">Entre</a> para deixar um comentário.</p>
+    {% endif %}
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

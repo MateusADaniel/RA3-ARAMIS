@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog Seguro</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Blog Seguro</h1>
+    <nav>
+      {% if usuario_atual %}
+        <span class="user-info">{{ usuario_atual.email }}
+          {% if usuario_atual.role == "admin" %}<em>(admin)</em>{% endif %}
+        </span>
+        {% if usuario_atual.role == "admin" %}
+          <a href="/admin/usuarios" class="btn btn-sm">Usuários</a>
+        {% endif %}
+        <a href="/posts/novo" class="btn btn-sm">+ Novo Post</a>
+        <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
+      {% else %}
+        <a href="/login" class="btn btn-sm">Entrar</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% if posts %}
+      {% for post in posts %}
+      <article>
+        <h2><a href="/posts/{{ post.id }}">{{ post.titulo }}</a></h2>
+        <p class="meta">
+          {{ post.autor.email }} &middot;
+          {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }} &middot;
+          {{ post.comentarios | length }} comentário(s)
+        </p>
+        <p>
+          {{ post.conteudo[:220] }}{% if post.conteudo | length > 220 %}&hellip;{% endif %}
+        </p>
+        {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == post.autor_id) %}
+        <br>
+        <button class="btn-danger" onclick="apagarPost({{ post.id }})">Apagar</button>
+        {% endif %}
+      </article>
+      {% endfor %}
+    {% else %}
+      <p>Nenhum post ainda.
+        {% if usuario_atual %}
+          <a href="/posts/novo">Crie o primeiro!</a>
+        {% else %}
+          <a href="/login">Entre</a> para criar o primeiro.
+        {% endif %}
+      </p>
+    {% endif %}
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
