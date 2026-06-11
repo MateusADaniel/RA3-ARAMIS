@@ -1,0 +1,42 @@
+# =============================================================
+# SEGURANÇA: arquivos que JAMAIS devem ir ao repositório.
+# Segredos expostos no Git comprometem toda a aplicação.
+# =============================================================
+
+# Variáveis de ambiente (credenciais do Cognito, DB, APP_SECRET)
+.env
+
+# Chave RSA privada: quem tiver essa chave consegue decifrar
+# todos os telefones armazenados no banco.
+keys/private.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# --- Ambientes virtuais ---
+venv/
+.venv/
+env/
+
+# --- Cobertura de testes ---
+.coverage
+htmlcov/
+.pytest_cache/
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Sistema operacional ---
+.DS_Store
+Thumbs.db

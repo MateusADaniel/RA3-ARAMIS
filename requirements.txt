@@ -1,0 +1,28 @@
+# Dependências do projeto Blog Seguro (RA3-ARAMIS)
+# Cada biblioteca tem papel específico na segurança ou no funcionamento da app.
+
+# --- Framework web ---
+fastapi==0.115.5          # framework principal; tipagem forte ajuda a evitar erros
+uvicorn[standard]==0.32.1 # servidor ASGI; [standard] inclui websockets e watchfiles
+
+# --- Banco de dados ---
+sqlalchemy==2.0.36        # ORM: queries parametrizadas previnem SQLi (OWASP A03)
+pymysql==1.1.1            # driver MariaDB/MySQL puro-Python (sem compilação)
+
+# --- Autenticação / JWT ---
+python-jose[cryptography]==3.3.0  # validação de JWT RS256 do Cognito (OWASP A07)
+requests==2.32.3          # baixar JWKS público do Cognito para validar assinatura
+
+# --- Criptografia ---
+cryptography==43.0.3      # RSA-OAEP + AES-GCM no backend (OWASP A02)
+
+# --- Templates e formulários ---
+jinja2==3.1.4             # renderizar HTML no servidor
+python-multipart==0.0.12  # receber form-data (ex.: upload de arquivos)
+
+# --- Rate limiting (OWASP A04 – Insecure Design / DoS) ---
+slowapi==0.1.9            # limita requisições por IP; evita abuso de endpoints
+
+# --- Testes ---
+pytest==8.3.3             # framework de testes
+httpx==0.27.2             # cliente HTTP assíncrono para TestClient do FastAPI

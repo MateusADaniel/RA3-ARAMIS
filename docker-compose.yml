@@ -1,0 +1,49 @@
+# =============================================================
+# docker-compose.yml — orquestra os dois serviços da aplicação.
+# Princípio de menor privilégio: o serviço "web" acessa o banco
+# com usuário "blog" (sem permissões de root).
+# =============================================================
+
+services:
+
+  # --- Banco de dados MariaDB ---
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass       # root só para administração local
+      MARIADB_DATABASE: blog                # banco criado automaticamente
+      MARIADB_USER: blog                    # usuário da app (sem privilégios de root)
+      MARIADB_PASSWORD: blogpass
+    volumes:
+      # Volume nomeado: dados persistem entre reinicializações do container
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      # A app só sobe depois que o MariaDB estiver realmente pronto para conexões
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- Aplicação FastAPI ---
+  web:
+    build: .
+    depends_on:
+      db:
+        # Aguarda o healthcheck do db passar antes de subir a app;
+        # evita erros de "connection refused" na inicialização.
+        condition: service_healthy
+    env_file: .env                          # carrega variáveis do Cognito e APP_SECRET
+    environment:
+      # DATABASE_URL sobrescreve qualquer valor no .env para garantir
+      # que a app sempre aponte para o container "db" interno.
+      DATABASE_URL: mysql+pymysql://blog:blogpass@db:3306/blog
+    ports:
+      - "8000:8000"
+    volumes:
+      # Monta o código local dentro do container para hot-reload funcionar
+      - .:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# Volume nomeado gerenciado pelo Docker (não exposto no host)
+volumes:
+  dbdata:
