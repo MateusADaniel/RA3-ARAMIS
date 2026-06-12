@@ -8,31 +8,35 @@
 </head>
 <body>
   <header>
-    <h1>Blog Seguro</h1>
-    <nav>
-      <span class="user-info">{{ usuario_atual.email }}</span>
-      <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
-      <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
-    </nav>
+    <div class="header-inner">
+      <h1>Blog Seguro</h1>
+      <nav>
+        <span class="user-info">{{ usuario_atual.email }}</span>
+        <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
+        <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
+      </nav>
+    </div>
   </header>
 
-  <a href="/" class="voltar">&larr; Voltar</a>
+  <div class="wrapper">
+    <a href="/" class="voltar">&larr; Voltar</a>
 
-  <h2>Novo Post</h2>
-  <br>
-
-  <form action="/posts" method="post">
-    <div class="form-group">
-      <label for="titulo">Título</label>
-      <input type="text" id="titulo" name="titulo" required maxlength="255"
-             placeholder="Título do post">
+    <div class="card">
+      <h2 class="page-title">Novo Post</h2>
+      <form action="/posts" method="post">
+        <div class="form-group">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" required maxlength="255"
+                 placeholder="Título do post">
+        </div>
+        <div class="form-group">
+          <label for="conteudo">Conteúdo</label>
+          <textarea id="conteudo" name="conteudo" required
+                    placeholder="Escreva o conteúdo aqui..."></textarea>
+        </div>
+        <button type="submit" class="btn">Publicar</button>
+      </form>
     </div>
-    <div class="form-group">
-      <label for="conteudo">Conteúdo</label>
-      <textarea id="conteudo" name="conteudo" required
-                placeholder="Escreva o conteúdo aqui..."></textarea>
-    </div>
-    <button type="submit" class="btn">Publicar</button>
-  </form>
+  </div>
 </body>
 </html>

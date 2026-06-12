@@ -8,25 +8,27 @@
 </head>
 <body>
   <header>
-    <h1>Blog Seguro</h1>
-    <nav>
-      {% if usuario_atual %}
-        <span class="user-info">{{ usuario_atual.email }}
-          {% if usuario_atual.role == "admin" %}<em>(admin)</em>{% endif %}
-        </span>
-        {% if usuario_atual.role == "admin" %}
-          <a href="/admin/usuarios" class="btn btn-sm">Usuários</a>
+    <div class="header-inner">
+      <h1>Blog Seguro</h1>
+      <nav>
+        {% if usuario_atual %}
+          <span class="user-info">{{ usuario_atual.email }}
+            {% if usuario_atual.role == "admin" %}<em>(admin)</em>{% endif %}
+          </span>
+          {% if usuario_atual.role == "admin" %}
+            <a href="/admin/usuarios" class="btn btn-sm">Usuários</a>
+          {% endif %}
+          <a href="/posts/novo" class="btn btn-sm">+ Novo Post</a>
+          <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
+          <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
+        {% else %}
+          <a href="/login" class="btn btn-sm">Entrar</a>
         {% endif %}
-        <a href="/posts/novo" class="btn btn-sm">+ Novo Post</a>
-        <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
-        <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
-      {% else %}
-        <a href="/login" class="btn btn-sm">Entrar</a>
-      {% endif %}
-    </nav>
+      </nav>
+    </div>
   </header>
 
-  <main>
+  <main class="wrapper">
     {% if posts %}
       {% for post in posts %}
       <article>

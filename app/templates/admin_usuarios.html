@@ -8,39 +8,44 @@
 </head>
 <body>
   <header>
-    <h1>Blog Seguro</h1>
-    <nav>
-      <span class="user-info">{{ usuario_atual.email }} <em>(admin)</em></span>
-      <a href="/" class="btn btn-sm">Blog</a>
-      <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
-    </nav>
+    <div class="header-inner">
+      <h1>Blog Seguro</h1>
+      <nav>
+        <span class="user-info">{{ usuario_atual.email }} <em>(admin)</em></span>
+        <a href="/" class="btn btn-sm">Blog</a>
+        <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
+      </nav>
+    </div>
   </header>
 
-  <h2>Usuários cadastrados</h2>
-  <br>
+  <div class="wrapper">
+    <h2 class="page-title">Usuários cadastrados</h2>
 
-  <!-- Esta rota retorna 401 sem token e 403 para não-admins (demonstra OWASP A01) -->
-  <table class="tabela">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>E-mail</th>
-        <th>Papel</th>
-        <th>Posts</th>
-        <th>Cognito Sub</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for u in usuarios %}
-      <tr>
-        <td>{{ u.id }}</td>
-        <td>{{ u.email }}</td>
-        <td><strong>{{ u.role }}</strong></td>
-        <td>{{ u.posts | length }}</td>
-        <td class="sub">{{ u.cognito_sub }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+    <!-- Esta rota retorna 401 sem token e 403 para não-admins (demonstra OWASP A01) -->
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>E-mail</th>
+            <th>Papel</th>
+            <th>Posts</th>
+            <th>Cognito Sub</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.email }}</td>
+            <td><strong>{{ u.role }}</strong></td>
+            <td>{{ u.posts | length }}</td>
+            <td class="sub">{{ u.cognito_sub }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </body>
 </html>

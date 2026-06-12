@@ -8,72 +8,74 @@
 </head>
 <body>
   <header>
-    <h1>Blog Seguro</h1>
-    <nav>
-      {% if usuario_atual %}
-        <span class="user-info">{{ usuario_atual.email }}</span>
-        <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
-        <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
-      {% else %}
-        <a href="/login" class="btn btn-sm">Entrar</a>
-      {% endif %}
-    </nav>
+    <div class="header-inner">
+      <h1>Blog Seguro</h1>
+      <nav>
+        {% if usuario_atual %}
+          <span class="user-info">{{ usuario_atual.email }}</span>
+          <a href="/perfil" class="btn btn-sm btn-outline">Meu perfil</a>
+          <a href="/logout" class="btn btn-sm btn-outline">Sair</a>
+        {% else %}
+          <a href="/login" class="btn btn-sm">Entrar</a>
+        {% endif %}
+      </nav>
+    </div>
   </header>
 
-  <a href="/" class="voltar">&larr; Todos os posts</a>
+  <div class="wrapper">
+    <a href="/" class="voltar">&larr; Todos os posts</a>
 
-  <article>
-    <h2>{{ post.titulo }}</h2>
-    <p class="meta">
-      {{ post.autor.email }} &middot;
-      {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }}
-    </p>
-    <p class="conteudo-post">{{ post.conteudo }}</p>
-    {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == post.autor_id) %}
-    <br>
-    <button class="btn-danger" onclick="apagarPost({{ post.id }})">Apagar post</button>
-    {% endif %}
-  </article>
+    <article>
+      <h2>{{ post.titulo }}</h2>
+      <p class="meta">
+        {{ post.autor.email }} &middot;
+        {{ post.criado_em.strftime('%d/%m/%Y às %H:%M') }}
+      </p>
+      <p class="conteudo-post">{{ post.conteudo }}</p>
+      {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == post.autor_id) %}
+      <br>
+      <button class="btn-danger" onclick="apagarPost({{ post.id }})">Apagar post</button>
+      {% endif %}
+    </article>
 
-  <!-- ─── Comentários ─────────────────────────────────────── -->
-  <section class="comentarios">
-    <h3>Comentários ({{ post.comentarios | length }})</h3>
+    <!-- ─── Comentários ─────────────────────────────────────── -->
+    <section class="comentarios">
+      <h3>Comentários ({{ post.comentarios | length }})</h3>
 
-    {% if post.comentarios %}
-      {% for c in post.comentarios %}
-      <div class="comentario">
-        <p class="meta">
-          {{ c.autor.email }} &middot;
-          {{ c.criado_em.strftime('%d/%m/%Y às %H:%M') }}
-        </p>
-        <p>{{ c.texto }}</p>
-        {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == c.autor_id) %}
-        <br>
-        <button class="btn-danger" onclick="apagarComentario({{ c.id }})">Apagar</button>
-        {% endif %}
-      </div>
-      {% endfor %}
-    {% else %}
-      <p>Nenhum comentário ainda.</p>
-    {% endif %}
+      {% if post.comentarios %}
+        {% for c in post.comentarios %}
+        <div class="comentario">
+          <p class="meta">
+            {{ c.autor.email }} &middot;
+            {{ c.criado_em.strftime('%d/%m/%Y às %H:%M') }}
+          </p>
+          <p>{{ c.texto }}</p>
+          {% if usuario_atual and (usuario_atual.role == "admin" or usuario_atual.id == c.autor_id) %}
+          <br>
+          <button class="btn-danger" onclick="apagarComentario({{ c.id }})">Apagar</button>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <p>Nenhum comentário ainda.</p>
+      {% endif %}
 
-    {% if usuario_atual %}
-    <br>
-    <h3>Deixar um comentário</h3>
-    <br>
-    <form action="/posts/{{ post.id }}/comentarios" method="post">
-      <div class="form-group">
-        <label for="texto">Comentário</label>
-        <textarea id="texto" name="texto" required
-                  placeholder="Escreva seu comentário..."></textarea>
-      </div>
-      <button type="submit" class="btn">Comentar</button>
-    </form>
-    {% else %}
-    <br>
-    <p><a href="/login">Entre</a> para deixar um comentário.</p>
-    {% endif %}
-  </section>
+      {% if usuario_atual %}
+      <h3 style="margin-top:2rem;">Deixar um comentário</h3>
+      <br>
+      <form action="/posts/{{ post.id }}/comentarios" method="post">
+        <div class="form-group">
+          <label for="texto">Comentário</label>
+          <textarea id="texto" name="texto" required
+                    placeholder="Escreva seu comentário..."></textarea>
+        </div>
+        <button type="submit" class="btn">Comentar</button>
+      </form>
+      {% else %}
+      <p style="margin-top:1rem;"><a href="/login">Entre</a> para deixar um comentário.</p>
+      {% endif %}
+    </section>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

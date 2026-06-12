@@ -1,0 +1,40 @@
+# =============================================================
+# ci.yml — Pipeline de Integração Contínua (GitHub Actions).
+#
+# Roda automaticamente a cada push ou pull request:
+#   1. Baixa o código do repositório
+#   2. Instala Python 3.11 e as dependências
+#   3. Executa os testes de segurança (pytest)
+#
+# Os testes usam TEST_SECRET + SQLite (configurados no conftest.py),
+# então o pipeline NÃO precisa de Cognito nem de banco externo —
+# nenhum segredo é necessário aqui.
+# =============================================================
+
+name: CI - Testes de Seguranca
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Rodar testes de seguranca (OWASP)
+        run: python -m pytest tests/ -v

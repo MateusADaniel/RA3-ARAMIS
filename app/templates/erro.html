@@ -2,14 +2,22 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Erro — Blog Seguro</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header><h1>Blog Seguro</h1></header>
-  <br>
-  <p><strong>Erro:</strong> {{ mensagem }}</p>
-  <br>
-  <a href="/" class="btn">Voltar ao início</a>
+  <header>
+    <div class="header-inner">
+      <h1>Blog Seguro</h1>
+    </div>
+  </header>
+
+  <div class="wrapper">
+    <div class="card">
+      <p><strong>Erro:</strong> {{ mensagem }}</p>
+    </div>
+    <a href="/" class="btn">Voltar ao início</a>
+  </div>
 </body>
 </html>
